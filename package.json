@@ -1,0 +1,35 @@
+{
+  "name": "edge-route-gate",
+  "version": "0.1.0",
+  "description": "Zero-dependency offline auditor, redirect-loop/shadow/open-redirect detector, security-header linter, and route simulator for Cloudflare Pages, Netlify, and Vercel.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "edge-route-gate": "./bin/edge-route-gate.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "redirects",
+    "headers",
+    "cloudflare-pages",
+    "netlify",
+    "vercel",
+    "linter",
+    "security",
+    "sarif",
+    "github-action",
+    "zero-dependency"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sniplayergamer-hash/edge-route-gate.git"
+  }
+}

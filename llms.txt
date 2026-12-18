@@ -1,0 +1,28 @@
+# edge-route-gate
+
+> Zero-dependency Node.js 18+ offline auditor, route simulator, and diff CI gate for Cloudflare Pages (`_redirects`, `_headers`), Netlify (`netlify.toml`, `_redirects`, `_headers`), and Vercel (`vercel.json`).
+
+## Run Without Installing (Verified GitHub Command)
+
+- Audit repository: `npx github:sniplayergamer-hash/edge-route-gate audit .`
+- Strict SARIF audit: `npx github:sniplayergamer-hash/edge-route-gate audit . --strict --sarif-out edge-route.sarif`
+- Explain a URL path: `npx github:sniplayergamer-hash/edge-route-gate explain /old-blog .`
+- Diff two configs: `npx github:sniplayergamer-hash/edge-route-gate diff ./old ./new --fail-on-breaking`
+
+## Core Capabilities
+
+- 24 deterministic rules (`ER001`–`ER024`): syntax/schema, BOM/bare-CR/Trojan Source BiDi, redirect loops & chains, shadowed rules, SPA catch-all ordering, open redirects (`//`, `/\`, `\/`, `\\`, userinfo `@`, `/* /:splat`), SSRF/metadata destinations (`169.254.169.254`, `[::1]`, `metadata.google.internal`, obfuscated IPv4), CORS `*` + `Credentials: true`, unsafe/stacked CSP, site-wide `X-Robots-Tag: noindex`, header CRLF/secrets, weak HSTS/XFO/Referrer-Policy, Cloudflare Pages limits (2000 static / 100 dynamic / 1000-char line; 100 header rules / 2000-char line), and Vercel limits (2048 redirects & legacy `routes` conflict).
+- Offline route + header simulator (`explain <path>`): follows multi-hop chains, detects loops, and computes effective merged headers (Cloudflare comma-merge + `! Header` removal; Vercel last-wins).
+- Structural diff (`diff <old> <new>`): flags removed redirects and dropped security headers (`--fail-on-breaking`).
+- Output formats: `text`, `json`, `sarif` (SARIF 2.1.0 with RFC 3986 URI encoding), `github` (escaped workflow annotations).
+- Composite GitHub Action (`action.yml`): `uses: sniplayergamer-hash/edge-route-gate@main`.
+
+## Docs & Source Map
+
+- [README](README.md): Quick start, verified output, rules table, GitHub Action usage, competitor comparison, and scope boundaries.
+- [CLI Entrypoint](bin/edge-route-gate.mjs) and [CLI Router](src/cli.mjs): Command parsing and exit codes (`0` clean, `1` gate failure, `2` usage/IO error).
+- [Analyzer](src/analyzer.mjs) and [Rules Catalog](src/rules-meta.mjs): Rules `ER001`–`ER024`.
+- [Matcher](src/matcher.mjs): ReDoS-proof linear-time URL pattern matcher and subsumption checker.
+- [Simulator](src/simulator.mjs) and [Differ](src/differ.mjs): `explain` and `diff` engines.
+- [Parsers](src/parsers/): `redirects.mjs`, `headers.mjs`, `netlify-toml.mjs`, `vercel-json.mjs`, `common.mjs`.
+- [Action](action.yml): Composite GitHub Action definition.

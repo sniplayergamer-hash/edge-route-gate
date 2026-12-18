@@ -1,0 +1,59 @@
+name: "edge-route-gate"
+description: "Audit Cloudflare Pages, Netlify, and Vercel redirects & headers for loops, open redirects, and SARIF CI checks."
+author: "sniplayergamer-hash"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Directory or config file (_redirects, _headers, netlify.toml, vercel.json) to audit"
+    required: false
+    default: "."
+  platform:
+    description: "Target edge platform: auto, cloudflare, netlify, or vercel"
+    required: false
+    default: "auto"
+  format:
+    description: "Output format: github, text, json, or sarif"
+    required: false
+    default: "github"
+  strict:
+    description: "Fail the workflow on warnings as well as errors (true/false)"
+    required: false
+    default: "false"
+  ignore:
+    description: "Comma-separated rule IDs to ignore (e.g. ER007,ER024)"
+    required: false
+    default: ""
+  sarif-out:
+    description: "Optional file path to also write a SARIF 2.1.0 report"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run edge-route-gate
+      shell: bash
+      env:
+        ERG_PATH: ${{ inputs.path }}
+        ERG_PLATFORM: ${{ inputs.platform }}
+        ERG_FORMAT: ${{ inputs.format }}
+        ERG_STRICT: ${{ inputs.strict }}
+        ERG_IGNORE: ${{ inputs.ignore }}
+        ERG_SARIF_OUT: ${{ inputs.sarif-out }}
+        ERG_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        ARGS=("audit" "--platform" "$ERG_PLATFORM" "--format" "$ERG_FORMAT")
+        if [ "$ERG_STRICT" = "true" ]; then
+          ARGS+=("--strict")
+        fi
+        if [ -n "$ERG_IGNORE" ]; then
+          ARGS+=("--ignore" "$ERG_IGNORE")
+        fi
+        if [ -n "$ERG_SARIF_OUT" ]; then
+          ARGS+=("--sarif-out" "$ERG_SARIF_OUT")
+        fi
+        ARGS+=("--" "$ERG_PATH")
+        node "$ERG_ACTION_PATH/bin/edge-route-gate.mjs" "${ARGS[@]}"
